@@ -40,6 +40,9 @@ Their code still runs. The rows below that say "reserve" are that code.
 | `snippets/extras/tcp_nodelay.py`, `tcp_user_timeout.py` | 3 | A write, write, read exchange over loopback with and without `TCP_NODELAY` (about 44 ms against 0.05 ms), and `TCP_USER_TIMEOUT` of 3000 ms and 10000 ms after an `nft` rule drops the packets (Linux, root, run inside `unshare -n` so the rule stays in a new network namespace) |
 | `snippets/extras/sockets_demo.py`, `status_server.py`, `http_client.py`, `fastapi_*.py`, `flask_*.py`, `slow_*.py`, `footprint.sh`, `count_lines.py` | 3 | UDP discovery (replies with a bad `tcp_port` are skipped and the source address cannot be spoofed in the reply), TCP commands, HTTP servers and clients, and the Flask and FastAPI comparison (validation, a blocking C call under each server, install size) |
 | `snippets/security/tls_private_ca.py`, `mqtt_telemetry.py` | 3 | `tls_private_ca.py` (a private CA, a TLS server and clients), `mqtt_telemetry.py` (paho-mqtt 2.x against mosquitto; checks `is_published()` after `wait_for_publish()`), `mqtt_will_timing.py` (how long the broker takes to publish a will after a node freezes; not in the book listings), `tls_fleet_cases.py` (certificates with one fault each: IP address, dates, key usage, no SAN; mutual TLS; a stalled client in front of an HTTPS server; not in the book listings) and `mqtt_sessions.py` (clean and persistent sessions, QoS downgrade, retained messages across a broker restart; not in the book listings) |
+| `dashboard/` | 3 | The `sfw` package: reads the reports of a C test pipeline (JUnit XML from CTest with Unity lines, coverage and size numbers, one file for each stage), keeps the runs in SQLite and shows them on a Flask dashboard with Jinja2 templates; a publish route closed with a bearer token, escaping of commit text, `/healthz`, waitress as the production server, 21 pytest tests (11 for the web part) and `tests/samples.py`, which writes six sample report folders. The original is `tools/sfw` in the repository of the Embedded Skills Guide |
+| `dashboard/ctest_demo/` | 3 | A small C program with 24 Unity-style test lines and `run_demo.sh`, which builds it in a short and a long path and prints the line length, the bytes of `system-out` that CTest kept and the cases that `parse_junit` found, with the default limit and with `--test-output-size-passed` |
+| `dashboard/sqlite_demo.py` | 3 | A retried publish that stores one run, `PRAGMA foreign_keys` on a plain `sqlite3.connect` and on `store.connect`, and `database is locked` for a second writer |
 | `snippets/extras/make_report_pdf.py`, `modify_pdf.py`, `snippets/files/data/` | 4 | Create (with `invariant=1`, so equal input gives equal bytes; limits from `limits.toml`, results from `results.csv`, both copied from Book 1), stamp, merge, encrypt and read PDFs |
 | `snippets/gui/` | 5 | PySide6 GUIs: form, live telemetry viewer, background worker (the worker is deleted on the GUI thread, not with `deleteLater` from its own thread), results table, pytest-qt tests (the `device` fixture kills its server in a `finally` block; `snippets/pyproject.toml` sets `timeout = 30`) |
 | `nanobind-demo/` | Appendix A | A C++ record log wrapped with nanobind, as the package `telemetry_log` (scikit-build-core, CMake, a generated type stub, 18 pytest tests, numpy in the dev group): exception translation, `unique_ptr` and `shared_ptr` ownership, a reference that keeps its owner alive, and `noconvert()` so that only a C-contiguous uint8 buffer is accepted |
@@ -56,6 +59,7 @@ Their code still runs. The rows below that say "reserve" are that code.
 - [uv](https://docs.astral.sh/uv/)
 - CMake 3.21+ and a C compiler (for the frametool C extension and the embedding example)
 - gdb (optional, for `embedding/gdbcmds`)
+- waitress (installed by `uv sync --extra dashboard` in `dashboard/`; the development server of Flask needs nothing else)
 - mosquitto (optional, for `snippets/security/mqtt_telemetry.py` and `mqtt_sessions.py`)
 - A C++17 compiler (for `nanobind-demo`) and the free-threaded interpreter (optional, for `freethreading`: `uv python install 3.14t`)
 
@@ -105,6 +109,15 @@ cd ../freethreading
 cmake -S . -B build14t -DPython_EXECUTABLE=$(which python3.14t) && cmake --build build14t
 PYTHONPATH=build14t python3.14t freethreading_demo.py _counter      # plain ++ loses updates here
 PYTHONPATH=build14t python3.14t freethreading_demo.py _counter_gil  # the GIL is turned back on
+
+# The results dashboard: reports, SQLite, Flask, waitress
+cd ../dashboard
+uv sync && uv run pytest -q                       # 21 tests
+uv run python -m tests.samples build/history     # six sample runs, run-01 to run-06
+for d in build/history/run-*; do uv run sfw ingest $d --db sfw.db; done && uv run sfw runs --db sfw.db
+SFW_TOKEN=secret uv run --extra dashboard sfw serve --db sfw.db     # development server on 127.0.0.1:5000
+SFW_DB=sfw.db SFW_TOKEN=secret uv run --extra dashboard waitress-serve --call sfw.web:create_app
+bash ctest_demo/run_demo.sh && uv run python sqlite_demo.py          # CTest keeps 1024 bytes; SQLite and foreign keys
 
 # Everything else
 cd ../snippets
@@ -162,8 +175,8 @@ uv run --project snippets python snippets/ctypes_demo.py build/libcrc16.so
 
 ## Notes
 
-- All servers bind to `127.0.0.1`. The only authentication or TLS is in `snippets/security/`: a private certificate authority created at run time for `tls_private_ca.py`, and the signing keys of `signing_demo.py` (reserve), which are generated in memory and are not meant for a product.
-- `frametool-py/uv.lock` and `snippets/uv.lock` pin the exact versions the examples were run with
+- All servers bind to `127.0.0.1`. The only TLS is in `snippets/security/`: a private certificate authority created at run time for `tls_private_ca.py`, and the signing keys of `signing_demo.py` (reserve), which are generated in memory and are not meant for a product. The only server with authentication is the dashboard, whose publish route needs the bearer token in `SFW_TOKEN`; TLS for it comes from a reverse proxy.
+- `frametool-py/uv.lock`, `snippets/uv.lock` and `dashboard/uv.lock` pin the exact versions the examples were run with
   (Python 3.14, PySide6 6.12, FastAPI 0.162, Flask 3.1, pypdf 6.20, ReportLab 5.0, among others).
 - Code quality gates used for the book: `ruff check`, `ruff format --check` and
   `mypy --strict` (GUI tests excepted, as pytest-qt is untyped).
