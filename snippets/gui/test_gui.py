@@ -75,7 +75,7 @@ def test_close_waits_for_the_worker_instead_of_destroying_it(qtbot: QtBot) -> No
     w = FlashWindow()
     qtbot.addWidget(w)
     w.start.click()
-    assert not w.close()  # refused while the thread runs: closeEvent cancelled and ignored it
+    assert not w.close()  # refused while the thread runs: closeEvent canceled and ignored it
     qtbot.waitUntil(lambda: w.worker_thread is None, timeout=5000)
     assert w.close()  # thread_ended() had already closed the window; a second close is accepted
 

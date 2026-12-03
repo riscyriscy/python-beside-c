@@ -63,9 +63,9 @@ def build(path: Path) -> None:
         ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
         ("ALIGN", (2, 1), (4, -1), "RIGHT"),
     ]
-    for i, row in enumerate(table_data[1:], start=1):  # colour each verdict cell
-        colour = colors.HexColor("#c62828") if row[-1] == "FAIL" else colors.HexColor("#2e7d32")
-        style.append(("TEXTCOLOR", (5, i), (5, i), colour))
+    for i, row in enumerate(table_data[1:], start=1):  # color each verdict cell
+        color = colors.HexColor("#c62828") if row[-1] == "FAIL" else colors.HexColor("#2e7d32")
+        style.append(("TEXTCOLOR", (5, i), (5, i), color))
     table.setStyle(TableStyle(style))
     story.append(table)
 

@@ -41,7 +41,7 @@ class FlashWorker(QObject):
         crc = 0
         for n, offset in enumerate(blocks, start=1):
             if self._cancel.is_set():
-                self.message.emit(f"cancelled at {offset:#x}")
+                self.message.emit(f"canceled at {offset:#x}")
                 self.finished.emit(False)
                 return
             chunk = self.image[offset : offset + self.block]

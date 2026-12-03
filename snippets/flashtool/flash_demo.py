@@ -53,7 +53,7 @@ def main() -> None:
     try:
         flash(wire, IMAGE, cancel=cancel, on_block=lambda done, total: cancel.set() if done == 3 else None)
     except FlashAborted as exc:
-        print(f"5 cancelled after 3 blocks: {exc}")
+        print(f"5 canceled after 3 blocks: {exc}")
     wire.send(Frame(BOOT, 0x77, hashlib.sha256(IMAGE).digest()))
     reply = wire.receive(0.5)
     print(f"  boot request after the abort: type {reply.type:#x} reason {reply.payload[0]}, booted {boot.booted}" if reply else "  no reply")

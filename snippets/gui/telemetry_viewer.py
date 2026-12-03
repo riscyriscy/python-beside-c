@@ -36,8 +36,8 @@ class StatusLamp(QLabel):
         super().__init__(text)
         self.set_on(False)
 
-    def set_on(self, on: bool, colour: str = "#c62828") -> None:
-        bg = colour if on else "#cfd8dc"
+    def set_on(self, on: bool, color: str = "#c62828") -> None:
+        bg = color if on else "#cfd8dc"
         self.setStyleSheet(f"background: {bg}; color: white; border-radius: 9px; padding: 2px 8px;")
 
 

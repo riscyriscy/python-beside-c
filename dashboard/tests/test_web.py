@@ -64,7 +64,7 @@ def test_the_error_names_the_missing_fields(client):
 
 
 def test_an_unknown_field_is_rejected(client):
-    body = {"version": "v1", "commit": "c", "subject": "s", "time": "t", "colour": "red"}
+    body = {"version": "v1", "commit": "c", "subject": "s", "time": "t", "color": "red"}
     r = client.post("/api/runs", json=body, headers={"Authorization": "Bearer secret"})
     assert r.status_code == 400
 

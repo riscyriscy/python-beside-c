@@ -75,7 +75,7 @@ def test_splitter_ignores_chunking(sent: list[Frame], chunk_sizes: list[int]) ->
 
 
 # Noise: arbitrary bytes, and runs of non-zero bytes longer than MAX_ENCODED, which reach the
-# resynchronisation branch that random bytes almost never reach
+# resynchronization branch that random bytes almost never reach
 long_run = st.binary(min_size=301, max_size=600).map(lambda b: b.replace(b"\x00", b"\x01"))
 noise = st.one_of(st.binary(max_size=2000), long_run)
 

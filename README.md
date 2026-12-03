@@ -180,4 +180,4 @@ uv run --project snippets python snippets/ctypes_demo.py build/libcrc16.so
   (Python 3.14, PySide6 6.12, FastAPI 0.162, Flask 3.1, pypdf 6.20, ReportLab 5.0, among others).
 - Code quality gates used for the book: `ruff check`, `ruff format --check` and
   `mypy --strict` (GUI tests excepted, as pytest-qt is untyped).
-- Licence: MIT. See `LICENSE`.
+- License: MIT. See `LICENSE`.
