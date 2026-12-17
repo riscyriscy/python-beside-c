@@ -1,6 +1,13 @@
 import pytest
 
-from frametool.protocol import BadCrcError, Frame, MessageType, Telemetry, TelemetryStatus
+from frametool.protocol import (
+    BadCrcError,
+    Frame,
+    FrameError,
+    MessageType,
+    Telemetry,
+    TelemetryStatus,
+)
 
 
 def test_telemetry_wire_format_matches_c_struct() -> None:
@@ -20,3 +27,12 @@ def test_corrupted_frame_is_rejected() -> None:
     raw[4] ^= 0x01
     with pytest.raises(BadCrcError):
         Frame.from_bytes(bytes(raw))
+
+
+def test_frame_shorter_than_header_and_crc_is_rejected() -> None:
+    empty = Frame(MessageType.PING, 0, b"").to_bytes()  # header and CRC, no payload
+    assert len(empty) == 6
+    for size in range(len(empty)):
+        with pytest.raises(FrameError, match="too short"):
+            Frame.from_bytes(bytes(size))
+    assert Frame.from_bytes(empty).payload == b""
