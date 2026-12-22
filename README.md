@@ -40,7 +40,7 @@ Their code still runs. The rows below that say "reserve" are that code.
 | `snippets/venv/offline_install.sh` | 2 | A hash-locked wheelhouse with one lock per kind of station for Linux and Windows, installed with the network cut, a changed wheel refused |
 | `snippets/extras/tcp_nodelay.py`, `tcp_user_timeout.py` | 3 | A write, write, read exchange over loopback with and without `TCP_NODELAY` (about 44 ms against 0.05 ms), and `TCP_USER_TIMEOUT` of 3000 ms and 10000 ms after an `nft` rule drops the packets (Linux, root, run inside `unshare -n` so the rule stays in a new network namespace) |
 | `snippets/extras/sockets_demo.py`, `status_server.py`, `http_client.py`, `fastapi_*.py`, `flask_*.py`, `slow_*.py`, `footprint.sh`, `count_lines.py` | 3 | UDP discovery (replies with a bad `tcp_port` are skipped and the source address cannot be spoofed in the reply), TCP commands, HTTP servers and clients, and the Flask and FastAPI comparison (validation, a blocking C call under each server, install size) |
-| `snippets/security/tls_private_ca.py`, `mqtt_telemetry.py` | 3 | `tls_private_ca.py` (a private CA, a TLS server and clients), `mqtt_telemetry.py` (paho-mqtt 2.x against mosquitto; checks `is_published()` after `wait_for_publish()`), `mqtt_will_timing.py` (how long the broker takes to publish a will after a node freezes; not in the book listings), `tls_fleet_cases.py` (certificates with one fault each: IP address, dates, key usage, no SAN; mutual TLS; a stalled client in front of an HTTPS server; not in the book listings) and `mqtt_sessions.py` (clean and persistent sessions, QoS downgrade, retained messages across a broker restart; not in the book listings) |
+| `snippets/security/tls_private_ca.py`, `mqtt_topics.py`, `mqtt_telemetry.py` | 3 | `tls_private_ca.py` (a private CA, a TLS server and clients), `mqtt_topics.py` (topic filters with `+` and `#` against mosquitto, a packed struct as payload, protocol versions), `mqtt_telemetry.py` (paho-mqtt 2.x against mosquitto; checks `is_published()` after `wait_for_publish()`), `mqtt_will_timing.py` (how long the broker takes to publish a will after a node freezes; not in the book listings), `tls_fleet_cases.py` (certificates with one fault each: IP address, dates, key usage, no SAN; mutual TLS; a stalled client in front of an HTTPS server; not in the book listings) and `mqtt_sessions.py` (clean and persistent sessions, QoS downgrade, retained messages across a broker restart; not in the book listings) |
 | `dashboard/` | 3 | The `sfw` package: reads the reports of a C test pipeline (JUnit XML from CTest with Unity lines, coverage and size numbers, one file for each stage), keeps the runs in SQLite and shows them on a Flask dashboard with Jinja2 templates; a publish route closed with a bearer token, escaping of commit text, `/healthz`, waitress as the production server, 21 pytest tests (11 for the web part) and `tests/samples.py`, which writes six sample report folders. The original is `tools/sfw` in the repository of the Embedded Skills Guide |
 | `dashboard/ctest_demo/` | 3 | A small C program with 24 Unity-style test lines and `run_demo.sh`, which builds it in a short and a long path and prints the line length, the bytes of `system-out` that CTest kept and the cases that `parse_junit` found, with the default limit and with `--test-output-size-passed` |
 | `dashboard/sqlite_demo.py` | 3 | A retried publish that stores one run, `PRAGMA foreign_keys` on a plain `sqlite3.connect` and on `store.connect`, and `database is locked` for a second writer |
@@ -61,7 +61,7 @@ Their code still runs. The rows below that say "reserve" are that code.
 - CMake 3.21+ and a C compiler (for the frametool C extension and the embedding example)
 - gdb (optional, for `embedding/gdbcmds`)
 - waitress (installed by `uv sync --extra dashboard` in `dashboard/`; the development server of Flask needs nothing else)
-- mosquitto (optional, for `snippets/security/mqtt_telemetry.py` and `mqtt_sessions.py`)
+- mosquitto (optional, for `snippets/security/mqtt_topics.py`, `mqtt_telemetry.py` and `mqtt_sessions.py`)
 - A C++17 compiler (for `nanobind-demo`) and the free-threaded interpreter (optional, for `freethreading`: `uv python install 3.14t`)
 
 ## Quick start
@@ -131,7 +131,7 @@ uv run python ctypes_checklist.py   # reserve
 (cd thread_safety && cc -shared -fPIC -O2 -o libfw_describe.so fw_describe.c && uv run python thread_safety.py)
 (cd boundary_debug && PY="$(uv run python -c 'import sys; print(sys.executable)')" sh build.sh && uv run python sigint_demo.py && uv run python leak_demo.py)
 bash venv/offline_install.sh                        # needs network access to PyPI; writes to /tmp
-(cd security && uv run python tls_private_ca.py && uv run python mqtt_telemetry.py && uv run python tls_fleet_cases.py && uv run python mqtt_sessions.py)
+(cd security && uv run python tls_private_ca.py && uv run python mqtt_topics.py && uv run python mqtt_telemetry.py && uv run python tls_fleet_cases.py && uv run python mqtt_sessions.py)
 (cd security && uv run python signing_demo.py)   # reserve
 bash testing/gcov_demo.sh ../frametool-py   # reserve; needs cmake, gcc and network access to PyPI
 
