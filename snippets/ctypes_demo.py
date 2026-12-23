@@ -14,7 +14,7 @@ class TelemetryWire(ctypes.LittleEndianStructure):
     """Byte-for-byte mirror of telemetry_t in native/telemetry.h."""
 
     _pack_ = 1  # like __attribute__((packed))
-    _layout_ = "ms"  # Python 3.14: say explicitly that _pack_ follows MSVC/GCC packed rules
+    _layout_ = "ms"  # Python 3.14: say explicitly that _pack_ follows MSVC packed rules
     _fields_ = [
         ("timestamp_ms", ctypes.c_uint32),
         ("temperature_cdeg", ctypes.c_int16),

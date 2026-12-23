@@ -1,5 +1,5 @@
 /* adc.h: a small ADC driver API of the kind a firmware HAL exposes.
- * It has an opaque handle, a callback, a union, a bit-field register and two error conventions. */
+ * It has an opaque handle, a callback, a union, a bit-field register and three error conventions. */
 #pragma once
 #include <stddef.h>
 #include <stdint.h>

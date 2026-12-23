@@ -14,9 +14,9 @@ import sys
 from pathlib import Path
 
 JUNIT = """<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="(empty)" tests="{tests}" failures="{failures}">
-  <testcase name="test_ringbuf" classname="test_ringbuf" time="0.003" status="run">
-    <system-out>./tests/test_ringbuf.c:90:test_new_buffer_is_empty:PASS
+<testsuite name="(empty)" tests="2" failures="{failures}">
+  <testcase name="test_ringbuf" classname="test_ringbuf" time="0.003" status="{status}">
+{failure}    <system-out>./tests/test_ringbuf.c:90:test_new_buffer_is_empty:PASS
 ./tests/test_ringbuf.c:91:test_mean:{mean}
 {extra}-----------------------
 {tests} Tests {failures} Failures 0 Ignored
@@ -53,6 +53,8 @@ def write_reports(
                 failures=1 if failing else 0,
                 mean="FAIL:Expected 8 Was 7" if failing else "PASS",
                 extra=extra,
+                status="fail" if failing else "run",
+                failure='    <failure message="Failed"/>\n' if failing else "",
             )
         )
     if line_percent is not None:

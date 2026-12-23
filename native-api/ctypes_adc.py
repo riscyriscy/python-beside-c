@@ -1,4 +1,4 @@
-"""ctypes on a realistic C API: opaque handle, callback, union, bit fields, two error conventions.
+"""ctypes on a realistic C API: opaque handle, callback, union, bit fields, three error conventions.
 
 Usage: python ctypes_adc.py path/to/libadc.so
 """

@@ -33,7 +33,7 @@ line-length = 100
 src = ["src"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]     # pycodestyle, pyflakes, isort, pyupgrade, bugbear
+select = ["E", "F", "I", "UP", "B", "SIM"]     # pycodestyle, pyflakes, isort, pyupgrade, bugbear, flake8-simplify
 
 [tool.mypy]
 strict = true
