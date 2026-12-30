@@ -3,8 +3,9 @@
 # PYTHONMALLOC=malloc makes Python use plain malloc so valgrind can follow it.
 set -eu
 cd "$(dirname "$0")"
+PY=${PY:-python3}
 out=$(PYTHONMALLOC=malloc valgrind --leak-check=full --show-leak-kinds=definite \
-    python3 -c "
+    "$PY" -c "
 import boundary_mod
 for _ in range(100):
     boundary_mod.scratch_leaky()
